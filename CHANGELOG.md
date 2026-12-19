@@ -4,6 +4,16 @@ All notable changes to `boldlygrow/google-api-client` are documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.2.0] - 2026-12-19
+
+### Changed
+
+- **`boldlygrow/audit-log` 4.0 is supported**
+    - The constraint is `^3.0 || ^4.0` instead of `^3.0`. See the [audit-log 4.0.0 release notes](https://github.com/boldlygrow/audit-log/blob/main/CHANGELOG.md#400---2026-12-19).
+    - On audit-log 4.0, a log entry that this client creates inside a database transaction is written when the transaction commits, and dropped if it rolls back. That includes the `google.api.{method}.success` entry for a request that Google already applied, and the entries for a request that Google refused.
+    - **Why:** audit-log 4.0.0 turns its `log.after_commit` option on by default. Its API, database schema, and supported Laravel versions are unchanged, so this client works with it as it is.
+    - **How:** To move to audit-log 4.0, change your `boldlygrow/audit-log` constraint to `^4.0` if your `composer.json` requires it, and run `composer update boldlygrow/audit-log`. Call this client outside your database transactions, or set audit-log's `log.after_commit` to `false`, so that a rollback doesn't drop the entry for a change that Google made.
+
 ## [5.1.1] - 2026-12-19
 
 ### Security
@@ -256,6 +266,7 @@ It is not backward compatible with those packages, so treat it as a new package 
     - Set `GOOGLE_API_EXCEPTIONS=false` to handle the `status` of each response yourself.
 - **Laravel v8, v9, v10, and v11 on PHP v8.0 or newer**
 
+[5.2.0]: https://github.com/boldlygrow/google-api-client/compare/5.1.1...5.2.0
 [5.1.1]: https://github.com/boldlygrow/google-api-client/compare/5.1.0...5.1.1
 [5.1.0]: https://github.com/boldlygrow/google-api-client/compare/5.0.0...5.1.0
 [5.0.0]: https://github.com/boldlygrow/google-api-client/compare/4.2...5.0.0
