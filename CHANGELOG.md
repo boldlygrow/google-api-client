@@ -4,6 +4,15 @@ All notable changes to `boldlygrow/google-api-client` are documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.1.1] - 2026-12-19
+
+### Security
+
+- **Logged stack traces no longer include the arguments of each call**
+    - The `errors.trace` of a `google.api.{method}.error.http.exception` log event keeps each frame's `file`, `line`, `class`, `function`, and `type`, so it still shows where the request failed, and leaves out the frame's `args`.
+    - **Why:** PHP keeps the arguments of each call in a stack trace unless `zend.exception_ignore_args` is on. Its built-in default is off, and only `php.ini-production` turns it on. The client's methods take the connection array, so a logged trace could include its service account key.
+    - **How:** If your logs from earlier versions contain `google.api.*.error.http.exception` events, check their traces, and rotate any service account key that appears in them.
+
 ## [5.1.0] - 2026-11-09
 
 ### Overview
@@ -247,6 +256,7 @@ It is not backward compatible with those packages, so treat it as a new package 
     - Set `GOOGLE_API_EXCEPTIONS=false` to handle the `status` of each response yourself.
 - **Laravel v8, v9, v10, and v11 on PHP v8.0 or newer**
 
+[5.1.1]: https://github.com/boldlygrow/google-api-client/compare/5.1.0...5.1.1
 [5.1.0]: https://github.com/boldlygrow/google-api-client/compare/5.0.0...5.1.0
 [5.0.0]: https://github.com/boldlygrow/google-api-client/compare/4.2...5.0.0
 [4.2.0]: https://github.com/boldlygrow/google-api-client/compare/4.1...4.2
