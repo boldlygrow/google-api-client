@@ -411,3 +411,27 @@ it('logs the number of records in a successful response', function () {
             && $context['count_records'] === 2)
         ->once();
 });
+
+it('records where a failed request was thrown, without the arguments of each call', function () {
+    $ignore_args = ini_get('zend.exception_ignore_args');
+    ini_set('zend.exception_ignore_args', '0');
+    $key_fragment = substr(str_replace("\n", '', testPrivateKey()), 200, 48);
+    Log::spy();
+    fakeGoogle([
+        'admin.googleapis.com/*' => fn () => throw new RequestException(new Response(new GuzzleResponse(503))),
+    ]);
+
+    try {
+        ApiClient::get(url: DIRECTORY_URL . '/groups/group1', scope: DIRECTORY_SCOPE, connection: ['key_string' => serviceAccountJson()]);
+    } finally {
+        ini_set('zend.exception_ignore_args', (string) $ignore_args);
+    }
+
+    Log::shouldHaveReceived('log')
+        ->withArgs(fn (string $log_level, string $message, array $context) => $context['event_type'] === 'google.api.get.error.http.exception'
+            && $context['errors']['trace'] !== []
+            && collect($context['errors']['trace'])->every(fn (array $frame) => ! array_key_exists('args', $frame))
+            && collect($context['errors']['trace'])->contains('function', 'get')
+            && ! str_contains(str_replace('\\n', '', (string) json_encode($context, JSON_UNESCAPED_SLASHES)), $key_fragment))
+        ->once();
+});
